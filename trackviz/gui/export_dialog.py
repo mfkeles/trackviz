@@ -5,6 +5,7 @@ from typing import Optional
 
 from PySide6 import QtCore, QtWidgets
 
+from trackviz.gui import theme
 from trackviz.io.predictions import Predictions
 from trackviz.render.export import export_video
 from trackviz.render.overlay import OverlayStyle
@@ -33,55 +34,25 @@ class _ExportWorker(QtCore.QObject):
             self.failed.emit(str(exc))
 
 
-_DIALOG_STYLESHEET = """
-QLineEdit {
-    background-color: #2a2b48;
-    border: 1px solid #454772;
-    border-radius: 6px;
-    padding: 4px 10px;
-    color: #dde1f0;
-    selection-background-color: #3d5fcc;
-    min-height: 26px;
-}
-QLineEdit:focus    { border-color: #6870b0; }
-QLineEdit:disabled { color: #555878; border-color: #2e3052; }
-
-QSpinBox, QDoubleSpinBox {
-    background-color: #2a2b48;
-    border: 1px solid #454772;
-    border-radius: 6px;
-    padding: 4px 8px;
-    color: #dde1f0;
-    min-height: 26px;
-}
-QSpinBox:focus, QDoubleSpinBox:focus { border-color: #6870b0; }
-
+_DIALOG_STYLESHEET = theme.STYLESHEET + f"""
+QLineEdit {{ min-height: 24px; }}
+QSpinBox, QDoubleSpinBox {{ min-height: 24px; padding-right: 20px; }}
 QSpinBox::up-button, QDoubleSpinBox::up-button,
-QSpinBox::down-button, QDoubleSpinBox::down-button {
-    subcontrol-origin: border;
-    background-color: #383b68;
-    border: none;
-    width: 18px;
-}
-QSpinBox::up-button, QDoubleSpinBox::up-button       { subcontrol-position: top right;    border-top-right-radius: 5px; }
-QSpinBox::down-button, QDoubleSpinBox::down-button   { subcontrol-position: bottom right; border-bottom-right-radius: 5px; }
+QSpinBox::down-button, QDoubleSpinBox::down-button {{
+    subcontrol-origin: border; background-color: {theme.RAISED}; border: none; width: 18px;
+}}
+QSpinBox::up-button, QDoubleSpinBox::up-button     {{ subcontrol-position: top right;    border-top-right-radius: 3px; }}
+QSpinBox::down-button, QDoubleSpinBox::down-button {{ subcontrol-position: bottom right; border-bottom-right-radius: 3px; }}
 QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
-QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover { background-color: #4a4e85; }
-
-QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
-    image: none;
-    width: 0; height: 0;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-bottom: 5px solid #dde1f0;
-}
-QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
-    image: none;
-    width: 0; height: 0;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 5px solid #dde1f0;
-}
+QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {{ background-color: {theme.HOVER}; }}
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {{ image: url("{theme.RESOURCES}/arrow-up.svg"); width: 8px; height: 5px; }}
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {{ image: url("{theme.RESOURCES}/arrow-down.svg"); width: 8px; height: 5px; }}
+QSlider::groove:horizontal {{ height: 4px; background: {theme.RAISED}; border-radius: 2px; }}
+QSlider::sub-page:horizontal {{ background: {theme.ACCENT}; border-radius: 2px; }}
+QSlider::handle:horizontal {{
+    background: {theme.TEXT}; width: 12px; height: 12px; margin: -5px 0; border-radius: 6px;
+}}
+QLabel#formLabel {{ color: {theme.TEXT_2}; }}
 """
 
 
@@ -188,7 +159,7 @@ class ExportDialog(QtWidgets.QDialog):
             self.chk_predictions.setToolTip(
                 "No tracking was found for this video — predictions cannot be drawn."
             )
-        self.chk_annotations = QtWidgets.QCheckBox("Include annotations (cyan)")
+        self.chk_annotations = QtWidgets.QCheckBox("Include annotations")
         self.chk_annotations.setChecked(True)
         self.chk_heatmap = QtWidgets.QCheckBox("Render as motion heatmap")
         self.chk_heatmap.setChecked(False)
@@ -203,10 +174,11 @@ class ExportDialog(QtWidgets.QDialog):
         self.progress_bar.setVisible(False)
         self.lbl_progress = QtWidgets.QLabel("")
         self.lbl_progress.setVisible(False)
-        self.lbl_progress.setStyleSheet("color: #8890cc; font-size: 12px;")
+        self.lbl_progress.setStyleSheet(f"color: {theme.TEXT_2}; font-size: 12px;")
 
         # ── Buttons ─────────────────────────────────────────────────
         self.btn_start = QtWidgets.QPushButton("Start Export")
+        self.btn_start.setObjectName("primary")
         self.btn_start.setDefault(True)
         self.btn_cancel = QtWidgets.QPushButton("Cancel")
         self.btn_start.clicked.connect(self._start_export)

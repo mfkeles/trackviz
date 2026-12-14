@@ -104,6 +104,21 @@ def place_label_top(
     return max(0.0, min(float(img_h - height), inside))
 
 
+def label_text(det: Detection, style: OverlayStyle) -> str:
+    """Label for *det*: class name, track id and confidence, as enabled in *style*."""
+    parts = []
+    if style.show_class and det.cls is not None:
+        if style.class_names and 0 <= det.cls < len(style.class_names):
+            parts.append(style.class_names[det.cls])
+        else:
+            parts.append(f"cls:{det.cls}")
+    if style.show_track_id and det.track_id is not None:
+        parts.append(f"id:{det.track_id}")
+    if style.show_confidence and det.confidence is not None:
+        parts.append(f"{det.confidence:.2f}")
+    return " ".join(parts)
+
+
 def draw_overlays(
     frame_bgr: np.ndarray,
     detections: List[Detection],
@@ -118,8 +133,6 @@ def draw_overlays(
     """
     if style is None:
         style = OverlayStyle()
-
-    class_names = style.class_names
 
     out = frame_bgr.copy()
     h, w = out.shape[:2]
@@ -140,18 +153,8 @@ def draw_overlays(
 
         cv2.rectangle(out, (x1, y1), (x2, y2), box_color, style.box_thickness)
 
-        parts = []
-        if style.show_class and det.cls is not None:
-            if class_names and 0 <= det.cls < len(class_names):
-                parts.append(class_names[det.cls])
-            else:
-                parts.append(f"cls:{det.cls}")
-        if style.show_track_id and det.track_id is not None:
-            parts.append(f"id:{det.track_id}")
-        if style.show_confidence and det.confidence is not None:
-            parts.append(f"{det.confidence:.2f}")
-        if parts:
-            label = " ".join(parts)
+        label = label_text(det, style)
+        if label:
             (text_w, text_h), baseline = cv2.getTextSize(
                 label,
                 cv2.FONT_HERSHEY_SIMPLEX,

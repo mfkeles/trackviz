@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>trackviz</title>
+  <defs>
+    <linearGradient id="tv-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1A2C46"/>
+      <stop offset="1" stop-color="#0A121F"/>
+    </linearGradient>
+    <linearGradient id="tv-trail" gradientUnits="userSpaceOnUse" x1="52" y1="178" x2="178" y2="84">
+      <stop offset="0" stop-color="#56B4E9" stop-opacity="0"/>
+      <stop offset="0.55" stop-color="#56B4E9" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#56B4E9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- tile -->
+  <rect width="256" height="256" rx="56" fill="url(#tv-bg)"/>
+  <rect x="1" y="1" width="254" height="254" rx="55" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="2"/>
+
+  <g transform="translate(-10 12)">
+  <!-- track trail: past detections fading out -->
+  <path d="M52 178 C70 114 120 144 178 84" fill="none" stroke="url(#tv-trail)" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="71" cy="145" r="5"  fill="#56B4E9" fill-opacity="0.35"/>
+  <circle cx="100" cy="130" r="6.5" fill="#56B4E9" fill-opacity="0.6"/>
+  <circle cx="136" cy="115" r="8" fill="#56B4E9" fill-opacity="0.85"/>
+
+  <!-- current detection -->
+  <circle cx="178" cy="84" r="11" fill="#FFFFFF"/>
+  <circle cx="178" cy="84" r="5"  fill="#56B4E9"/>
+
+  <!-- bounding box (corner brackets) -->
+  <g fill="none" stroke="#E69F00" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 74 V56 H168"/>
+    <path d="M188 56 H206 V74"/>
+    <path d="M206 94 V112 H188"/>
+    <path d="M168 112 H150 V94"/>
+  </g>
+  <!-- label tag -->
+  <path d="M146 52 V42 a4 4 0 0 1 4 -4 H174 a4 4 0 0 1 4 4 V52 Z" fill="#E69F00"/>
+  </g>
+
+  <!-- scrub timeline -->
+  <line x1="52" y1="212" x2="204" y2="212" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="6" stroke-linecap="round"/>
+  <line x1="52" y1="212" x2="150" y2="212" stroke="#56B4E9" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="150" cy="212" r="9" fill="#FFFFFF"/>
+</svg>
